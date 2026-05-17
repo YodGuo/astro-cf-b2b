@@ -427,6 +427,7 @@ adminInquiry.get('/export.csv', async (c) => {
 
 adminInquiry.get('/kanban', async (c) => {
   const assignedTo = parseAssignedToQuery(c.req.query('assignedTo'));
+  const slaStatusQuery = c.req.query('slaStatus');
 
   const where: string[] = [];
   const args: unknown[] = [];
@@ -435,6 +436,10 @@ adminInquiry.get('/kanban', async (c) => {
   } else if (assignedTo?.kind === 'user') {
     where.push('i.assigned_to = ?');
     args.push(assignedTo.id);
+  }
+  if (isSlaStatus(slaStatusQuery)) {
+    where.push('i.sla_status = ?');
+    args.push(slaStatusQuery);
   }
   const whereSql = where.length ? `AND ${where.join(' AND ')}` : '';
 

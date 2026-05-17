@@ -8,6 +8,26 @@ usual tag-based versioning.
 
 ## [Unreleased]
 
+### 2026-05-17 · Kanban `?slaStatus=` 筛选（小批次闭环）
+
+#### Added
+- **`src/lib/inquiry-routes.ts`** — Kanban 端点新增 `?slaStatus=red|green|yellow`
+  查询参数：
+  - 复用列表端点已有的 `isSlaStatus()` 守卫，非法值静默忽略，行为一致。
+  - WHERE 条件 `i.sla_status = ?` 同时注入 active 和 closed 两条 SQL，
+    确保四列数据统一过滤。
+  - 典型用法：`GET /api/admin/inquiries/kanban?slaStatus=red`
+    只看逾期的卡片；可与 `?assignedTo=` 组合使用。
+
+#### Verified
+- `npx vitest run` → **111 / 111 passed**, 819 ms（零回归）。
+- `npx tsc --noEmit | grep inquiry-routes` → **empty**。
+
+#### Scope discipline
+- 1 个文件：inquiry-routes.ts（追加 5 行）。零新增依赖，零 schema 变更。
+
+---
+
 ### 2026-05-17 · `GET /kanban` Kanban 专用端点（小批次闭环）
 
 #### Added
