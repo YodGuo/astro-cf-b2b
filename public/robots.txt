@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+# Sitemap location is rewritten at deploy time via PUBLIC_SITE_URL when needed.
+# Astro's sitemap integration emits sitemap-index.xml at the site root.
+Sitemap: /sitemap-index.xml

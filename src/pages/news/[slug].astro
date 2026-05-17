@@ -1,0 +1,73 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getNewsItem } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import CommentSection from '../../components/public/CommentSection.tsx';
+
+export async function getStaticPaths() {
+  const { getNews } = await import('../../lib/content');
+  const news = getNews();
+  return news.filter((n) => n.slug).map((n) => ({
+    params: { slug: n.slug },
+    props: { slug: n.slug },
+  }));
+}
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const n = getNewsItem(slug);
+if (!n) return new Response('Not found', { status: 404 });
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const site = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
+const canonical = `${site}/news/${slug}`;
+const ogImage = `${site}/og.png?title=${encodeURIComponent(n.title)}&subtitle=${encodeURIComponent(n.excerpt ?? '')}`;
+---
+
+<PublicLayout
+  title={n.title}
+  description={n.excerpt ?? undefined}
+  canonical={canonical || undefined}
+  ogImage={ogImage}
+>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-4xl mx-auto px-6 py-10">
+      <p class="text-xs text-gray-400 mb-3">
+        <a href="/" class="hover:text-blue-600">{_t('nav.home', 'Home')}</a> /
+        <a href="/news" class="hover:text-blue-600">{_t('news.title', 'News & Updates')}</a> /
+        <span class="text-gray-600">{n.title}</span>
+      </p>
+      <h1 class="text-3xl font-bold text-gray-800 mb-3">{n.title}</h1>
+      <div class="flex items-center gap-4 text-sm text-gray-400">
+        <span>{new Date(n.publishedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        <span>·</span>
+        <span>{n.author}</span>
+        {n.tags.length > 0 && (
+          <>
+            <span>·</span>
+            <span class="flex gap-1">
+              {n.tags.map((t) => (
+                <a href={`/tag/${encodeURIComponent(t)}`} class="text-blue-500 hover:underline">{t}</a>
+              ))}
+            </span>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-10">
+    <article class="prose prose-gray max-w-none">
+      <Fragment set:html={n.bodyHtml} />
+    </article>
+
+    <CommentSection client:load postSlug={slug} turnstileSiteKey={turnstileSiteKey} />
+  </section>
+</PublicLayout>

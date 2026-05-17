@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ContentPerformance from '../../../components/admin/ContentPerformance.tsx';
+---
+
+<AdminLayout
+  title="内容表现"
+  breadcrumb={['管理后台', 'SEO 仪表板', '内容表现']}
+  heading="内容表现"
+>
+  <ContentPerformance client:load />
+</AdminLayout>

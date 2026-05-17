@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.output/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+pagefind/
+.claude/settings.local.json
+src/data/content-export.json

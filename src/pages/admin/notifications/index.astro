@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import NotificationConfig from '../../../components/admin/NotificationConfig.tsx';
+---
+
+<AdminLayout
+  title="通知配置"
+  breadcrumb={['管理后台', '通知配置']}
+  heading="通知配置"
+>
+  <NotificationConfig client:load />
+</AdminLayout>

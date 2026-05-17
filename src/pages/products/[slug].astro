@@ -1,0 +1,211 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getProduct, getRelatedProducts } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import InquiryForm from '../../components/public/InquiryForm.tsx';
+import ProductGallery from '../../components/public/ProductGallery.tsx';
+
+export async function getStaticPaths() {
+  const { getProducts } = await import('../../lib/content');
+  const products = getProducts();
+  return products.filter((p) => p.slug).map((p) => ({
+    params: { slug: p.slug },
+    props: { slug: p.slug },
+  }));
+}
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const p = getProduct(slug);
+if (!p) return new Response('Not found', { status: 404 });
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const site = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
+const canonical = `${site}/products/${slug}`;
+const ogImage = p.image ?? `${site}/og.png?title=${encodeURIComponent(p.title)}&subtitle=${encodeURIComponent(p.description ?? '')}`;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+const user = Astro.locals.user;
+const defaultValues = user ? {
+  name: user.name ?? '',
+  email: user.email ?? '',
+} : undefined;
+
+const related = getRelatedProducts(slug);
+
+let galleryImages: string[] = [];
+try {
+  const raw = (p as Record<string, unknown>).gallery_images;
+  if (typeof raw === 'string' && raw) {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) galleryImages = parsed.filter((v): v is string => typeof v === 'string');
+  }
+} catch { /* ignore */ }
+
+interface DocEntry { name: string; url: string; size?: string; }
+let documents: DocEntry[] = [];
+try {
+  const raw = (p as Record<string, unknown>).documents;
+  if (typeof raw === 'string' && raw) {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      documents = parsed.filter((v): v is DocEntry => typeof v === 'object' && v && typeof (v as DocEntry).name === 'string' && typeof (v as DocEntry).url === 'string');
+    }
+  }
+} catch { /* ignore */ }
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.title,
+  description: p.description ?? undefined,
+  image: p.image ?? undefined,
+  ...(p.specs && p.specs.length > 0 ? {
+    additionalProperty: p.specs.map((s) => ({
+      '@type': 'PropertyValue',
+      name: s.label,
+      value: s.value,
+    })),
+  } : {}),
+};
+---
+
+<PublicLayout
+  title={p.title}
+  description={p.description ?? undefined}
+  canonical={canonical || undefined}
+  ogImage={ogImage}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-10">
+      <p class="text-xs text-gray-400 mb-3">
+        <a href="/" class="hover:text-blue-600">{_t('nav.home', 'Home')}</a> /
+        <a href="/products" class="hover:text-blue-600">{_t('products.title', 'Products')}</a> /
+        <span class="text-gray-600">{p.title}</span>
+      </p>
+      <div class="flex flex-col lg:flex-row gap-8 items-start">
+        <div class="flex-1 min-w-0">
+          <h1 class="text-3xl font-bold text-gray-800 mb-3">{p.title}</h1>
+          {p.description && <p class="text-gray-500 max-w-2xl">{p.description}</p>}
+          {p.tags.length > 0 && (
+            <div class="flex flex-wrap gap-1 mt-3">
+              {p.tags.map((t) => (
+                <a href={`/tag/${encodeURIComponent(t)}`} class="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded hover:bg-blue-100">{t}</a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="shrink-0">
+          <a href={`/inquiry?product=${encodeURIComponent(slug)}`} class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-sm font-semibold transition">
+            {_t('product.inquire', 'Inquire about this product')} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div class="lg:col-span-2">
+        {galleryImages.length > 0 ? (
+          <div class="mb-8">
+            <ProductGallery images={galleryImages} alt={p.title} client:load />
+          </div>
+        ) : p.image ? (
+          <img src={p.image} alt={p.title} class="w-full rounded-xl object-cover max-h-[400px] bg-gray-50 mb-8" loading="lazy" />
+        ) : null}
+
+        {p.specs && p.specs.length > 0 && (
+          <div class="mb-8 bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <h2 class="px-5 py-3 bg-gray-50 text-sm font-semibold text-gray-700 border-b border-gray-100">
+              {_t('product.specifications', 'Technical Specifications')}
+            </h2>
+            <table class="w-full text-sm">
+              <tbody>
+                {p.specs.map((s) => (
+                  <tr class="border-b border-gray-50 last:border-0">
+                    <td class="px-5 py-3 text-gray-500 w-1/3 bg-gray-50/50 font-medium">{s.label}</td>
+                    <td class="px-5 py-3 text-gray-700">{s.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {documents.length > 0 && (
+          <div class="mb-8 bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <h2 class="px-5 py-3 bg-gray-50 text-sm font-semibold text-gray-700 border-b border-gray-100">
+              {_t('product.documents', 'Downloads & Documents')}
+            </h2>
+            <div class="divide-y divide-gray-50">
+              {documents.map((doc) => (
+                <a
+                  href={doc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition group"
+                >
+                  <span class="text-lg">📄</span>
+                  <span class="flex-1 text-sm text-gray-700 group-hover:text-blue-600 transition">{doc.name}</span>
+                  {doc.size && <span class="text-[11px] text-gray-400">{doc.size}</span>}
+                  <span class="text-gray-300 group-hover:text-blue-500 transition">↓</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <article class="prose prose-gray max-w-none">
+          <Fragment set:html={p.bodyHtml} />
+        </article>
+      </div>
+
+      <aside class="lg:col-span-1">
+        <div class="sticky top-20 bg-white border border-gray-100 rounded-xl shadow-sm p-5">
+          <h3 class="text-sm font-semibold text-gray-700 mb-4">{_t('product.quickInquiry', 'Quick Inquiry')}</h3>
+          <InquiryForm
+            client:load
+            products={[{ slug: p.slug, title: p.title }]}
+            turnstileSiteKey={turnstileSiteKey}
+            defaultValues={defaultValues}
+          />
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="bg-gray-50 border-t border-gray-100">
+      <div class="max-w-7xl mx-auto px-6 py-10">
+        <h2 class="text-xl font-bold text-gray-800 mb-6">
+          {_t('product.relatedProducts', 'Related Products')}
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {related.map((r) => (
+            <a href={`/products/${r.slug}`} class="group bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition">
+              {r.image && (
+                <img src={r.image} alt={r.title} class="w-full h-40 object-cover bg-gray-50" loading="lazy" />
+              )}
+              <div class="p-4">
+                <h3 class="text-sm font-semibold text-gray-800 group-hover:text-blue-600 transition">{r.title}</h3>
+                {r.description && (
+                  <p class="text-xs text-gray-400 mt-1 line-clamp-2">{r.description}</p>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+</PublicLayout>

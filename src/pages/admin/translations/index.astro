@@ -1,0 +1,18 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import TranslationManager from '../../../components/admin/TranslationManager.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="多语言翻译"
+  breadcrumb={['管理后台', '多语言翻译']}
+  heading="多语言翻译管理"
+>
+  <p class="text-sm text-gray-500 mb-4">
+    管理前台所有多语言文案。默认语言为 English，可按客户语言偏好展示对应翻译。
+    修改后需点击右上角 <strong>发布并部署</strong> 才能同步到前台静态页面。
+  </p>
+  <TranslationManager client:load />
+</AdminLayout>

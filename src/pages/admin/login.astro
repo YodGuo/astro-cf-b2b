@@ -1,0 +1,86 @@
+---
+import '../../styles/global.css';
+export const prerender = false;
+const next = Astro.url.searchParams.get('next') ?? '/admin/cms/products';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>登录 · B2B Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-8 w-full max-w-sm">
+      <div class="flex items-center gap-2 text-blue-600 font-bold mb-6">
+        <span>⚙</span>
+        <span>B2B Admin</span>
+      </div>
+      <h1 class="text-lg font-bold text-gray-800 mb-1">登录</h1>
+      <p class="text-xs text-gray-400 mb-5">仅 admin 角色可进入后台</p>
+
+      <form id="login-form" class="space-y-3">
+        <label class="block">
+          <span class="text-xs text-gray-500 mb-1 block">Email</span>
+          <input
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          />
+        </label>
+        <label class="block">
+          <span class="text-xs text-gray-500 mb-1 block">Password</span>
+          <input
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          />
+        </label>
+        <p id="error" class="text-xs text-red-500 hidden"></p>
+        <button
+          type="submit"
+          class="w-full bg-blue-600 text-white text-sm font-medium py-2 rounded-lg hover:bg-blue-700 transition"
+        >
+          登录
+        </button>
+      </form>
+
+      <p class="text-xs text-gray-400 mt-4">
+        没有账号？后台账号需手动用 wrangler 注入 admin 角色，详见 readme §9.2。
+      </p>
+    </div>
+
+    <script is:inline define:vars={{ next }}>
+      const form = document.getElementById('login-form');
+      const err = document.getElementById('error');
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.classList.add('hidden');
+        const data = new FormData(form);
+        const res = await fetch('/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: data.get('email'),
+            password: data.get('password'),
+          }),
+          credentials: 'include',
+        });
+        if (res.ok) {
+          window.location.href = next;
+          return;
+        }
+        const j = await res.json().catch(() => ({}));
+        err.textContent = j.message || j.error || `登录失败 (${res.status})`;
+        err.classList.remove('hidden');
+      });
+    </script>
+  </body>
+</html>

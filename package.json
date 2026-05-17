@@ -1,0 +1,54 @@
+{
+  "name": "b2b-site",
+  "type": "module",
+  "version": "3.6.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler pages dev dist",
+    "db:migrate:local": "wrangler d1 execute DB --local --file=./migrations/consolidated.sql",
+    "db:migrate:remote": "wrangler d1 execute DB --file=./migrations/consolidated.sql",
+    "export-content": "node scripts/export-content.mjs --local",
+    "export-content:remote": "node scripts/export-content.mjs --remote",
+    "build:full": "npm run export-content && npm run build",
+    "deploy": "npm run build:full && wrangler pages deploy dist --project-name=$CF_PROJECT_NAME",
+    "deploy:consumer": "cd workers/consumer && wrangler deploy",
+    "deploy:all": "npm run deploy && npm run deploy:consumer",
+    "deploy:ci": "node scripts/deploy.mjs",
+    "setup": "node scripts/setup.mjs",
+    "pagefind": "npx pagefind --site dist/client",
+    "build:with-search": "npm run build:full && npm run pagefind",
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/cloudflare": "^13.0.0",
+    "@astrojs/preact": "^5.0.0",
+    "@astrojs/sitemap": "^3.7.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^6.0.0",
+    "astro-robots-txt": "^1.0.0",
+    "better-auth": "^1.0.0",
+    "dompurify": "^3.4.2",
+    "hono": "^4.0.0",
+    "marked": "^18.0.3",
+    "openai": "^4.0.0",
+    "preact": "^10.0.0",
+    "resend": "^6.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "overrides": {
+    "vite": "^7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "@playwright/test": "^1.59.1",
+    "@types/dompurify": "^3.0.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.0.0"
+  }
+}

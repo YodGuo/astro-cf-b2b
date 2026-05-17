@@ -1,0 +1,27 @@
+# Copy to .dev.vars (gitignored, loaded by wrangler automatically)
+
+BETTER_AUTH_SECRET=change-me-to-random-32-chars
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxx
+RESEND_DOMAIN=mail.yourdomain.com
+TURNSTILE_SITE_KEY=0x0000000000000000000000000000000000
+TURNSTILE_SECRET_KEY=0x0000000000000000000000000000000000
+AKISMET_API_KEY=your-akismet-api-key
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
+GITHUB_REPO=yourorg/yourrepo
+ACCOUNT_ID=your-cloudflare-account-id
+R2_PUBLIC_URL=https://media.yourdomain.com
+WEBHOOK_ENCRYPT_KEY=0000000000000000000000000000000000000000000000000000000000000000
+PUBLIC_SITE_URL=https://b2b.example.com
+ALLOWED_ORIGINS=https://staging.example.com,https://preview.example.com
+PUBLIC_GA4_ID=G-XXXXXXXXXX
+PUBLIC_CLARITY_ID=xxxxxxxxxx
+PUBLIC_TURNSTILE_SITE_KEY=0x0000000000000000000000000000000000
+DEEPSEEK_API_KEY=sk-xxxxxxxxxxxxxxxxxxxx
+DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+TONGYI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxx
+UNSPLASH_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxx
+GSC_CLIENT_EMAIL=your-service-account@project.iam.gserviceaccount.com
+GSC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+GSC_SITE_URL=sc-domain:example.com
+CLOUDFLARE_API_TOKEN=your-cf-api-token
+CF_PROJECT_NAME=your-project-name

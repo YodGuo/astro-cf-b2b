@@ -1,0 +1,14 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AuditLogList from '../../../components/admin/AuditLogList.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="操作日志"
+  breadcrumb={['管理后台', '操作日志']}
+  heading="操作日志"
+>
+  <AuditLogList client:load />
+</AdminLayout>

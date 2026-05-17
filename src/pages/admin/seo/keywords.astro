@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import KeywordTable from '../../../components/admin/KeywordTable.tsx';
+---
+
+<AdminLayout
+  title="关键词排名"
+  breadcrumb={['管理后台', 'SEO 仪表板', '关键词']}
+  heading="关键词排名"
+>
+  <KeywordTable client:load />
+</AdminLayout>

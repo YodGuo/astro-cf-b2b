@@ -1,0 +1,34 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getProducts } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import InquiryForm from '../../components/public/InquiryForm.tsx';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const products = getProducts().map((p) => ({ slug: p.slug, title: p.title }));
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+const user = Astro.locals.user;
+const defaultValues = user ? {
+  name: user.name ?? '',
+  email: user.email ?? '',
+} : undefined;
+---
+
+<PublicLayout title={_t('inquiry.title', 'Send Inquiry')} description={_t('inquiry.description', 'Submit your product requirements and receive a quotation within 8 business hours.')}>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <h1 class="text-3xl font-bold text-gray-800">{_t('inquiry.title', 'Send Inquiry')}</h1>
+      <p class="text-sm text-gray-500 mt-2">
+        {_t('inquiry.subtitle', 'Fill out the form below and our sales team will respond with a tailored quotation within 8 business hours.')}
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-6 py-12">
+    <InquiryForm client:load products={products} turnstileSiteKey={turnstileSiteKey} t={tr} defaultValues={defaultValues} />
+  </section>
+</PublicLayout>

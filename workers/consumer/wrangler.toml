@@ -1,0 +1,50 @@
+name = "b2b-consumer"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[queues.consumers]]
+queue = "email-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[queues.consumers]]
+queue = "notify-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+# M5 SLA cron. The producer side of NOTIFY_QUEUE is exposed here so the
+# scheduled() handler can enqueue inquiry.sla_breached events that the
+# notify-queue consumer above will fan out to webhooks.
+[[queues.producers]]
+binding = "NOTIFY_QUEUE"
+queue = "notify-queue"
+
+# Same D1 database as the main Pages Worker — both ends share the inquiries
+# table. The id below must match the [[d1_databases]] entry in the root
+# wrangler.toml before `wrangler deploy`.
+[[d1_databases]]
+binding = "DB"
+database_name = "b2b-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Recompute SLA every 5 minutes. The handler is idempotent (recomputeSlaBatch
+# only UPDATEs when the cached pair actually changed) and newlyBreached
+# excludes rows that were already red, so this cadence does not cause Slack
+# spam. Daily SLA digest is a separate cron — added in a follow-up batch.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "your-kv-id-here"
+preview_id = "your-kv-preview-id"
+
+[vars]
+RESEND_API_KEY = ""
+SENDER_EMAIL = "noreply@example.com"
+SLACK_WEBHOOK = ""
+DISCORD_WEBHOOK = ""
+WECOM_WEBHOOK = ""
+
+[observability]
+enabled = true

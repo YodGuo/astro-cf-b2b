@@ -1,0 +1,19 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import InquiryDetail from '../../../components/admin/InquiryDetail.tsx';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!Number.isFinite(id)) {
+  return new Response('Invalid id', { status: 400 });
+}
+---
+
+<AdminLayout
+  title={`询盘 #${id}`}
+  breadcrumb={['管理后台', '询盘管理', `#${id}`]}
+  heading={`询盘 #${id}`}
+>
+  <InquiryDetail id={id} client:load />
+</AdminLayout>

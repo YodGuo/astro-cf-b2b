@@ -1,0 +1,285 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+
+export const prerender = false;
+const id = Astro.params.id;
+---
+
+<PublicLayout title={`Inquiry #${id}`}>
+  <section class="bg-gray-950 text-white">
+    <div class="max-w-5xl mx-auto px-6 py-12">
+      <p class="tech-label text-gray-400 mb-2">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <a href="/account" class="hover:text-white transition-colors">My Account</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <a href="/account/inquiries" class="hover:text-white transition-colors">Inquiries</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <span class="text-gray-300">#{id}</span>
+      </p>
+      <h1 class="text-[32px] md:text-[40px] font-semibold tracking-tight leading-[1.1]">Inquiry #{id}</h1>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <aside class="lg:col-span-1">
+        <nav class="space-y-1">
+          <a href="/account" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            Dashboard
+          </a>
+          <a href="/account/inquiries" class="flex items-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-900 rounded-lg text-[13px] font-medium">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>
+            </svg>
+            My Inquiries
+          </a>
+          <a href="/account/profile" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            Profile
+          </a>
+          <form method="POST" action="/api/auth/sign-out" class="inline w-full">
+            <button type="submit" class="flex items-center gap-2 w-full px-4 py-2.5 text-gray-500 hover:bg-red-50 hover:text-red-600 rounded-lg text-[13px] transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+              Sign Out
+            </button>
+          </form>
+        </nav>
+      </aside>
+
+      <main class="lg:col-span-3">
+        <div id="inquiry-detail" class="tech-card p-6">
+          <div class="text-center py-12 text-gray-400 text-[13px]">Loading...</div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script is:inline>
+    const inquiryId = `${id}`;
+
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function statusClass(status) {
+      const map = { new: 'bg-blue-50 text-blue-600', processing: 'bg-amber-50 text-amber-600', quoted: 'bg-green-50 text-green-600', closed: 'bg-gray-100 text-gray-500', spam: 'bg-red-50 text-red-500' };
+      return map[status] || 'bg-gray-50 text-gray-500';
+    }
+
+    function statusLabel(status) {
+      const map = { new: 'New', processing: 'Processing', quoted: 'Quote Sent', closed: 'Closed', spam: 'Spam' };
+      return map[status] || status;
+    }
+
+    function formatDate(d) {
+      return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function load() {
+      const container = document.getElementById('inquiry-detail');
+      try {
+        const res = await fetch(`/api/account/inquiries/${inquiryId}`, { credentials: 'include' });
+        if (!res.ok) throw new Error('not found');
+        const data = await res.json();
+
+        let itemsHtml = '';
+        if (data.items && data.items.length > 0) {
+          itemsHtml = `
+            <div class="mt-5">
+              <div class="text-xs text-gray-400 mb-2">Products</div>
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-xs text-gray-400">
+                  <tr>
+                    <th class="text-left p-2.5 pl-4">Product</th>
+                    <th class="text-right p-2.5 pr-4 w-20">Qty</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${data.items.map((it) => `
+                    <tr class="border-t border-gray-50">
+                      <td class="p-2.5 pl-4 text-gray-700">
+                        ${it.productSlug ? `<a href="/products/${escHtml(it.productSlug)}" class="hover:text-blue-600 hover:underline">${escHtml(it.productName)}</a>` : escHtml(it.productName || '(unnamed)')}
+                      </td>
+                      <td class="p-2.5 pr-4 text-right text-gray-700 font-medium">${it.quantity}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        container.innerHTML = `
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs text-gray-400 mb-1">Status</div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded ${statusClass(data.status)}">${statusLabel(data.status)}</span>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-400 mb-1">Submitted</div>
+              <div class="text-sm text-gray-600">${formatDate(data.createdAt)}</div>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 rounded-lg p-4 text-sm whitespace-pre-wrap text-gray-700 leading-relaxed mb-4">
+            ${escHtml(data.message)}
+          </div>
+
+          ${itemsHtml}
+
+          <div id="dialogue-section" class="mt-6">
+            <div class="text-xs text-gray-400 mb-3">Conversation</div>
+            <div id="dialogue-list" class="text-center py-4 text-gray-400 text-[13px]">Loading conversation...</div>
+            <div id="reply-form" class="mt-4 hidden">
+              <textarea id="reply-input" rows="3" class="w-full border border-gray-200 rounded-lg p-3 text-sm" placeholder="Type your reply..."></textarea>
+              <button id="reply-btn" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Send Reply</button>
+            </div>
+          </div>
+
+          <div id="quotes-section" class="mt-6">
+            <div class="text-xs text-gray-400 mb-3">Quotes & Documents</div>
+            <div id="quotes-list" class="text-center py-4 text-gray-400 text-[13px]">Loading quotes...</div>
+          </div>
+
+          <div id="notes-section" class="mt-6">
+            <div class="text-xs text-gray-400 mb-3">Responses from our team</div>
+            <div id="notes-list" class="text-center py-4 text-gray-400 text-[13px]">Loading responses...</div>
+          </div>
+        `;
+
+        loadDialogue();
+        loadQuotes();
+        loadNotes();
+      } catch {
+        container.innerHTML = '<div class="text-center py-12 text-red-400 text-[13px]">Failed to load inquiry. Please go back and try again.</div>';
+      }
+    }
+
+    async function loadDialogue() {
+      const list = document.getElementById('dialogue-list');
+      const form = document.getElementById('reply-form');
+      if (!list) return;
+      try {
+        const res = await fetch(`/api/account/inquiries/${inquiryId}/messages`, { credentials: 'include' });
+        if (!res.ok) throw new Error('failed');
+        const data = await res.json();
+
+        if (!data.messages || data.messages.length === 0) {
+          list.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">No messages yet. Start the conversation!</div>';
+        } else {
+          list.innerHTML = data.messages.map((msg) => {
+            const isCustomer = msg.senderType === 'customer';
+            return `
+              <div class="mb-3 flex ${isCustomer ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[80%] rounded-lg p-3 text-sm ${isCustomer ? 'bg-blue-50 text-gray-700' : 'bg-green-50 text-gray-700'}">
+                  <div class="text-[10px] text-gray-400 mb-1">${isCustomer ? 'You' : 'Sales Team'} · ${formatDate(msg.createdAt)}</div>
+                  <div class="whitespace-pre-wrap leading-relaxed">${escHtml(msg.content)}</div>
+                </div>
+              </div>`;
+          }).join('');
+        }
+
+        if (form) form.classList.remove('hidden');
+
+        const btn = document.getElementById('reply-btn');
+        const input = document.getElementById('reply-input');
+        if (btn && input) {
+          btn.addEventListener('click', async () => {
+            const content = input.value.trim();
+            if (!content) return;
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+              const r = await fetch(`/api/account/inquiries/${inquiryId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ content }),
+              });
+              if (!r.ok) throw new Error('failed');
+              input.value = '';
+              loadDialogue();
+            } catch {
+              alert('Failed to send message. Please try again.');
+            } finally {
+              btn.disabled = false;
+              btn.textContent = 'Send Reply';
+            }
+          });
+        }
+      } catch {
+        list.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">Unable to load conversation.</div>';
+      }
+    }
+
+    async function loadQuotes() {
+      const list = document.getElementById('quotes-list');
+      if (!list) return;
+      try {
+        const res = await fetch(`/api/account/inquiries/${inquiryId}/quotes`, { credentials: 'include' });
+        if (!res.ok) throw new Error('failed');
+        const data = await res.json();
+
+        if (!data.quotes || data.quotes.length === 0) {
+          list.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">No quotes yet.</div>';
+          return;
+        }
+
+        list.innerHTML = data.quotes.map((q) => `
+          <a href="/api/files/${encodeURIComponent(q.r2Key)}" target="_blank" class="flex items-center gap-3 bg-gray-50 rounded-lg p-3 mb-2 hover:bg-gray-100 transition group">
+            <span class="text-lg">📎</span>
+            <span class="flex-1 text-sm text-gray-700 group-hover:text-blue-600 transition">${escHtml(q.filename)}</span>
+            <span class="text-[11px] text-gray-400">${formatBytes(q.size)}</span>
+            <span class="text-gray-300 group-hover:text-blue-500 transition">↓</span>
+          </a>
+        `).join('');
+      } catch {
+        list.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">Unable to load quotes.</div>';
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      const units = ['B', 'KB', 'MB'];
+      let i = 0;
+      let size = bytes;
+      while (size >= 1024 && i < units.length - 1) { size /= 1024; i++; }
+      return `${size.toFixed(i > 0 ? 1 : 0)} ${units[i]}`;
+    }
+
+    async function loadNotes() {
+      const notesList = document.getElementById('notes-list');
+      if (!notesList) return;
+      try {
+        const res = await fetch(`/api/account/inquiries/${inquiryId}/notes`, { credentials: 'include' });
+        if (!res.ok) throw new Error('failed');
+        const data = await res.json();
+
+        if (!data.notes || data.notes.length === 0) {
+          notesList.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">No responses yet. Our team will reply soon.</div>';
+          return;
+        }
+
+        notesList.innerHTML = data.notes.map((note) => `
+          <div class="bg-green-50 border border-green-100 rounded-lg p-4 mb-3">
+            <div class="text-[10px] text-gray-400 mb-1.5">${formatDate(note.createdAt)}</div>
+            <div class="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">${escHtml(note.content)}</div>
+          </div>
+        `).join('');
+      } catch {
+        notesList.innerHTML = '<div class="text-center py-4 text-gray-400 text-[13px]">Unable to load responses.</div>';
+      }
+    }
+
+    load();
+  </script>
+</PublicLayout>

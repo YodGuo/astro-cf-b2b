@@ -1,0 +1,67 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getSettings } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import { sanitizeHtml } from '../../lib/sanitize';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const settings = getSettings();
+const safeAboutContent = settings.aboutContent ? sanitizeHtml(settings.aboutContent) : '';
+---
+
+<PublicLayout title={_t('about.title', 'About Us')} description={_t('about.description', `Learn about ${settings.siteName} — our history, capabilities, and commitment to quality.`)}>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <h1 class="text-3xl font-bold text-gray-800">{_t('about.heading', 'About')} {settings.siteName}</h1>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-12">
+    {safeAboutContent ? (
+      <div class="prose prose-gray max-w-none">
+        <Fragment set:html={safeAboutContent} />
+      </div>
+    ) : (
+      <div class="prose prose-gray max-w-none space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 not-prose">
+          {[
+            { num: '25+', label: _t('about.yearsExperience', 'Years Experience') },
+            { num: '200+', label: _t('about.engineersStaff', 'Engineers & Staff') },
+            { num: '40+', label: _t('about.countriesServed', 'Countries Served') },
+          ].map((s) => (
+            <div class="bg-white border border-gray-100 rounded-xl p-6 text-center">
+              <div class="text-3xl font-extrabold text-blue-600 mb-1">{s.num}</div>
+              <div class="text-sm text-gray-500">{s.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-gray-800 mb-3">{_t('about.ourFacility', 'Our Facility')}</h2>
+          <p class="text-gray-600 leading-relaxed">
+            {_t('about.facilityDesc', 'Our 100 000 m² production base in Wenzhou, Zhejiang houses CNC machining centres, automated welding lines, a Class-1000 cleanroom for food-grade assembly, and an in-house materials lab with spectrometry and CMM capabilities.')}
+          </p>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-gray-800 mb-3">{_t('about.qualityCertifications', 'Quality & Certifications')}</h2>
+          <ul class="list-disc list-inside text-gray-600 space-y-1">
+            <li>{_t('about.certIso', 'ISO 9001:2015 certified (TÜV NORD, since 2010)')}</li>
+            <li>{_t('about.certAtex', 'ATEX & IECEx for explosion-proof equipment')}</li>
+            <li>{_t('about.certCe', 'CE marking, CRN (Canada), EAC (EAEU)')}</li>
+            <li>{_t('about.certTraceability', '100% batch traceability — every shipment archived 10 years')}</li>
+          </ul>
+        </div>
+      </div>
+    )}
+
+    <div class="mt-12 text-center">
+      <a href="/inquiry" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold text-sm transition">
+        {_t('about.startInquiry', 'Start Your Inquiry')} →
+      </a>
+    </div>
+  </section>
+</PublicLayout>

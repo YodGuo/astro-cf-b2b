@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CustomerList from '../../../components/admin/CustomerList.tsx';
+---
+
+<AdminLayout
+  title="客户管理"
+  breadcrumb={['管理后台', '客户管理']}
+  heading="客户管理"
+>
+  <CustomerList client:load />
+</AdminLayout>

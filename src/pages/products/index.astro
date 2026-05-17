@@ -1,0 +1,34 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getProducts } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import ProductFilter from '../../components/public/ProductFilter.tsx';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const products = getProducts();
+---
+
+<PublicLayout title={_t('products.title', 'Products')} description={_t('products.description', 'Browse our complete catalogue of industrial equipment — pumps, valves, mixers, and custom process solutions.')}>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <h1 class="text-3xl font-bold text-gray-800">{_t('products.title', 'Products')}</h1>
+      <p class="text-sm text-gray-500 mt-2">{products.length} {_t('products.count', products.length === 1 ? 'product available' : 'products available')}</p>
+    </div>
+  </section>
+
+  <ProductFilter
+    products={products.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      image: p.image,
+      tags: p.tags,
+      featured: p.featured,
+    }))}
+    t={tr}
+    client:load
+  />
+</PublicLayout>

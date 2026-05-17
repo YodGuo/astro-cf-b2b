@@ -1,0 +1,193 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+---
+
+<PublicLayout title="My Account">
+  <section class="bg-gray-950 text-white">
+    <div class="max-w-5xl mx-auto px-6 py-12">
+      <p class="tech-label text-gray-400 mb-2">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <span class="text-gray-300">My Account</span>
+      </p>
+      <h1 class="text-[32px] md:text-[40px] font-semibold tracking-tight leading-[1.1]">My Account</h1>
+      <p class="text-gray-400 text-sm mt-2">Welcome back, {user?.name ?? 'Customer'}</p>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <aside class="lg:col-span-1">
+        <nav class="space-y-1">
+          <a href="/account" class="flex items-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-900 rounded-lg text-[13px] font-medium">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            Dashboard
+          </a>
+          <a href="/account/inquiries" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>
+            </svg>
+            My Inquiries
+          </a>
+          <a href="/account/profile" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            Profile
+          </a>
+          <form method="POST" action="/api/auth/sign-out" class="inline w-full">
+            <button type="submit" class="flex items-center gap-2 w-full px-4 py-2.5 text-gray-500 hover:bg-red-50 hover:text-red-600 rounded-lg text-[13px] transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+              Sign Out
+            </button>
+          </form>
+        </nav>
+      </aside>
+
+      <main class="lg:col-span-3 space-y-5">
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4" id="stats-container">
+          <div class="tech-card p-5">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Open Inquiries</span>
+            </div>
+            <div class="text-[28px] font-semibold tracking-tight text-gray-900" id="stat-open">--</div>
+          </div>
+          <div class="tech-card p-5">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Total Inquiries</span>
+            </div>
+            <div class="text-[28px] font-semibold tracking-tight text-gray-900" id="stat-total">--</div>
+          </div>
+          <div class="tech-card p-5">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-9 h-9 rounded-lg bg-green-50 border border-green-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Account Status</span>
+            </div>
+            <div class="text-[14px] font-medium text-green-600" id="stat-status">Active</div>
+          </div>
+        </div>
+
+        <!-- Recent Inquiries -->
+        <div class="tech-card">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="text-[15px] font-semibold text-gray-900">Recent Inquiries</h2>
+            <a href="/account/inquiries" class="text-[12px] font-medium text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-1">
+              View all
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>
+          </div>
+          <div class="p-5" id="inquiries-container">
+            <div class="text-center py-8 text-gray-400 text-[13px]">Loading...</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="tech-card p-5">
+          <h2 class="text-[15px] font-semibold text-gray-900 mb-3">Quick Actions</h2>
+          <div class="flex flex-wrap gap-3">
+            <a href="/inquiry" class="tech-btn tech-btn-primary text-[13px]">
+              <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/>
+              </svg>
+              New Inquiry
+            </a>
+            <a href="/products" class="tech-btn tech-btn-secondary text-[13px]">
+              <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+              </svg>
+              Browse Products
+            </a>
+            <a href="/account/profile" class="tech-btn tech-btn-secondary text-[13px]">
+              <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              Edit Profile
+            </a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script is:inline>
+    async function loadDashboard() {
+      try {
+        const [statsRes, inquiriesRes] = await Promise.all([
+          fetch('/api/account/stats', { credentials: 'include' }),
+          fetch('/api/account/inquiries?limit=5', { credentials: 'include' }),
+        ]);
+
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          document.getElementById('stat-open').textContent = stats.openInquiries;
+          document.getElementById('stat-total').textContent = stats.totalInquiries;
+        }
+
+        if (inquiriesRes.ok) {
+          const data = await inquiriesRes.json();
+          const container = document.getElementById('inquiries-container');
+          if (data.entries.length === 0) {
+            container.innerHTML = '<div class="text-center py-8 text-gray-400 text-[13px]">No inquiries yet. <a href="/inquiry" class="text-blue-600 hover:underline">Send your first inquiry →</a></div>';
+          } else {
+            container.innerHTML = '<div class="space-y-2">' +
+              data.entries.slice(0, 5).map((i) =>
+                `<div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                  <div>
+                    <div class="text-[13px] font-medium text-gray-700">${escHtml(i.productNames || 'Inquiry #' + i.id)}</div>
+                    <div class="text-[11px] text-gray-400">${new Date(i.createdAt).toLocaleDateString()}</div>
+                  </div>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded ${statusClass(i.status)}">${statusLabel(i.status)}</span>
+                </div>`
+              ).join('') +
+            '</div>';
+          }
+        }
+      } catch {
+        document.getElementById('inquiries-container').innerHTML = '<div class="text-center py-8 text-red-400 text-[13px]">Failed to load data. Please refresh.</div>';
+      }
+    }
+
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function statusClass(status) {
+      const map = { new: 'bg-blue-50 text-blue-600', processing: 'bg-amber-50 text-amber-600', quoted: 'bg-green-50 text-green-600', closed: 'bg-gray-100 text-gray-500', spam: 'bg-red-50 text-red-500' };
+      return map[status] || 'bg-gray-50 text-gray-500';
+    }
+
+    function statusLabel(status) {
+      const map = { new: 'New', processing: 'Processing', quoted: 'Quote Sent', closed: 'Closed', spam: 'Spam' };
+      return map[status] || status;
+    }
+
+    loadDashboard();
+  </script>
+</PublicLayout>

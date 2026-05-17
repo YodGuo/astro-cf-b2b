@@ -1,0 +1,52 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getNews } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const news = getNews();
+---
+
+<PublicLayout title={_t('news.title', 'News & Updates')} description={_t('news.description', 'Latest company news, product announcements, certification updates, and event coverage.')}>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <h1 class="text-3xl font-bold text-gray-800">{_t('news.title', 'News & Updates')}</h1>
+      <p class="text-sm text-gray-500 mt-2">{news.length} {_t('news.count', news.length === 1 ? 'article' : 'articles')}</p>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-10">
+    {news.length > 0 ? (
+      <div class="space-y-6">
+        {news.map((n) => (
+          <a
+            href={`/news/${n.slug}`}
+            class="block bg-white rounded-xl border border-gray-100 p-6 hover:border-blue-300 hover:shadow-md transition"
+          >
+            <div class="text-xs text-gray-400 mb-2 flex items-center gap-2">
+              <span>{new Date(n.publishedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+              <span>·</span>
+              <span>{n.author}</span>
+              {n.tags.length > 0 && (
+                <span class="flex gap-1">
+                  {n.tags.map((t) => (
+                    <span class="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">{t}</span>
+                  ))}
+                </span>
+              )}
+            </div>
+            <h2 class="text-lg font-semibold text-gray-800 mb-2">{n.title}</h2>
+            {n.excerpt && <p class="text-sm text-gray-500 line-clamp-3">{n.excerpt}</p>}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-20 text-gray-400 text-sm">
+        {_t('news.empty', 'No news articles yet.')} <a href="/admin/cms/news" class="text-blue-600 hover:underline">{_t('news.publishFirst', 'Publish your first article')} →</a>
+      </div>
+    )}
+  </section>
+</PublicLayout>

@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import Header from '../components/public/Header.astro';
+import Footer from '../components/public/Footer.astro';
+import WhatsAppButton from '../components/public/WhatsAppButton.astro';
+import { getSettings } from '../lib/content';
+import ClientScript from '../components/public/ClientScript.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+}
+
+const settings = getSettings();
+const {
+  title,
+  description = settings.tagline,
+  canonical,
+  ogImage,
+} = Astro.props;
+
+const lang = Astro.currentLocale ?? 'en';
+const fullTitle = title === 'Home'
+  ? `${settings.siteName} · B2B Solutions`
+  : `${title} · ${settings.siteName}`;
+const site = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
+const pageUrl = canonical || (site ? `${site}${Astro.url.pathname}` : undefined);
+const defaultOgImage = ogImage || (settings.logoUrl || undefined);
+
+const hreflangEn = pageUrl ? pageUrl.replace(/\/zh\//, '/') : undefined;
+const hreflangZh = pageUrl
+  ? (pageUrl.includes('/zh/') ? pageUrl : pageUrl.replace(/^([^/]+\/\/[^/]+)/, '$1/zh'))
+  : undefined;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="default">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
+    <title>{fullTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {pageUrl && (
+      <>
+        <link rel="alternate" hreflang="en" href={hreflangEn} />
+        <link rel="alternate" hreflang="zh" href={hreflangZh} />
+        <link rel="alternate" hreflang="x-default" href={hreflangEn} />
+      </>
+    )}
+
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    {defaultOgImage && <meta property="og:image" content={defaultOgImage} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    {settings.siteName && <meta name="twitter:title" content={fullTitle} />}
+    {description && <meta name="twitter:description" content={description} />}
+    {defaultOgImage && <meta name="twitter:image" content={defaultOgImage} />}
+
+    <ClientScript />
+
+    {pageUrl && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: settings.siteName,
+        description: settings.tagline,
+        url: site || pageUrl,
+        ...(settings.logoUrl ? { logo: settings.logoUrl } : {}),
+        ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
+        ...(settings.contactPhone ? { telephone: settings.contactPhone } : {}),
+        sameAs: [
+          settings.socialLinks.linkedin,
+          settings.socialLinks.youtube,
+          settings.socialLinks.twitter,
+        ].filter(Boolean),
+      })} />
+    )}
+
+    {settings.whatsappNumber && (
+      <script set:html={`window.__WHATSAPP_NUMBER__ = ${JSON.stringify(settings.whatsappNumber)};`} />
+    )}
+  </head>
+  <body class="min-h-screen flex flex-col bg-white text-gray-900 antialiased">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppButton whatsappNumber={settings.whatsappNumber} />
+  </body>
+</html>

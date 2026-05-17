@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import SEODashboard from '../../../components/admin/SEODashboard.tsx';
+---
+
+<AdminLayout
+  title="SEO 分析"
+  breadcrumb={['管理后台', 'SEO 分析']}
+  heading="SEO 分析仪表板"
+>
+  <SEODashboard client:load />
+</AdminLayout>

@@ -1,0 +1,253 @@
+---
+import { getSettings } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+import { languages, getLanguageLabel } from '../../i18n/config';
+import BasketIcon from './BasketIcon.tsx';
+import LanguageModal from './LanguageModal.tsx';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/products', label: _t('nav.products', 'Products') },
+  { href: '/news', label: _t('nav.news', 'News') },
+  { href: '/faq', label: _t('nav.faq', 'FAQ') },
+  { href: '/about', label: _t('nav.about', 'About') },
+];
+const settings = getSettings();
+const path = Astro.url.pathname;
+function isActive(href: string) {
+  if (href === '/') return path === '/';
+  return path === href || path.startsWith(href + '/');
+}
+const currentLangLabel = getLanguageLabel(lang);
+---
+
+<header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+    {/* Mobile: Hamburger (left) */}
+    <div class="md:hidden flex items-center">
+      <button
+        id="menu-toggle"
+        class="flex items-center justify-center w-9 h-9 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-colors active:shadow-md"
+        aria-label="Menu"
+        onclick="
+          const nav = document.getElementById('mobile-nav');
+          const overlay = document.getElementById('mobile-overlay');
+          const iconOpen = document.getElementById('menu-icon-open');
+          const iconClose = document.getElementById('menu-icon-close');
+          if (nav && overlay && iconOpen && iconClose) {
+            const hidden = nav.classList.toggle('hidden');
+            overlay.classList.toggle('hidden', !hidden);
+            iconOpen.classList.toggle('hidden', !hidden);
+            iconClose.classList.toggle('hidden', hidden);
+          }
+        "
+      >
+        <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    {/* Desktop Logo */}
+    <a href="/" class="hidden md:flex font-semibold text-[16px] text-gray-900 items-center gap-2 shrink-0 tracking-tight">
+      {settings.logoUrl ? (
+        <img src={settings.logoUrl} alt={settings.siteName} class="h-7 w-auto" />
+      ) : (
+        <span class="flex items-center gap-1.5">
+          <svg class="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          {settings.siteName}
+        </span>
+      )}
+    </a>
+
+    {/* Mobile: Logo (centered, always visible) */}
+    <a href="/" class="md:hidden flex items-center justify-center absolute left-1/2 -translate-x-1/2">
+      <svg class="w-6 h-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </a>
+
+    {/* Desktop Nav */}
+    <nav class="hidden md:flex items-center gap-1">
+      {navLinks.map((l) => (
+        <a
+          href={l.href}
+          class:list={[
+            'px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-200',
+            isActive(l.href)
+              ? 'text-blue-700 bg-blue-50'
+              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
+          ]}
+        >
+          {l.label}
+        </a>
+      ))}
+    </nav>
+
+    {/* Right Actions */}
+    <div class="flex items-center gap-1">
+      {/* Language switcher — globe icon + current language */}
+      <button
+        onclick="window.__openLanguageModal?.()"
+        class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[12px] font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+        aria-label="Switch language"
+      >
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M2 12h20"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="hidden sm:inline">{currentLangLabel}</span>
+        <svg class="w-3 h-3 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+
+      {/* Search — visible on all screens */}
+      <a
+        href="/search"
+        class="flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+        aria-label={_t('nav.search', 'Search')}
+      >
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+      </a>
+
+      {/* Basket — visible on all screens */}
+      <BasketIcon client:load />
+
+      {/* Log In — desktop text+icon, mobile icon only */}
+      <a
+        href="/account/login"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+        aria-label={_t('nav.login', 'Log In')}
+      >
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath fill='%236B7280' fill-rule='evenodd' d='M4 4c0 2.21 1.79 4 4 4s4-1.79 4-4-1.79-4-4-4-4 1.79-4 4m6 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2M3 16H1v-3c0-2.21 1.79-4 4-4h6c2.21 0 4 1.79 4 4v3h-2v-3c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2z' clip-rule='evenodd'/%3E%3C/svg%3E" alt="" class="w-[18px] h-[18px]" />
+      </a>
+
+      {/* Inquire — desktop only */}
+      <a
+        href="/inquiry"
+        class="hidden sm:inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-[13px] font-medium transition-colors duration-200 ml-1"
+      >{_t('nav.inquiry', 'Inquire')}</a>
+    </div>
+  </div>
+
+  {/* Mobile Sidebar Overlay */}
+  <div id="mobile-overlay" class="hidden fixed inset-0 z-40 bg-black/30 md:hidden" onclick="
+    document.getElementById('mobile-nav')?.classList.add('hidden');
+    document.getElementById('mobile-overlay')?.classList.add('hidden');
+    document.getElementById('menu-icon-open')?.classList.remove('hidden');
+    document.getElementById('menu-icon-close')?.classList.add('hidden');
+  "></div>
+
+  {/* Mobile Sidebar Drawer */}
+  <div
+    id="mobile-nav"
+    class="hidden fixed left-0 top-0 h-full w-72 bg-white shadow-2xl z-50 md:hidden flex flex-col"
+  >
+    {/* Sidebar Header: Close + Language */}
+    <div class="flex items-center justify-between px-4 h-14 border-b border-gray-100 shrink-0">
+      <button
+        onclick="
+          document.getElementById('mobile-nav')?.classList.add('hidden');
+          document.getElementById('mobile-overlay')?.classList.add('hidden');
+          document.getElementById('menu-icon-open')?.classList.remove('hidden');
+          document.getElementById('menu-icon-close')?.classList.add('hidden');
+        "
+        class="flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
+        aria-label="Close menu"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <button
+        onclick="window.__openLanguageModal?.()"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+      >
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M2 12h20"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span>{currentLangLabel}</span>
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    {/* Sidebar Nav Links */}
+    <div class="flex-1 overflow-y-auto py-2">
+      {navLinks.map((l) => (
+        <a
+          href={l.href}
+          class:list={[
+            'flex items-center justify-between px-5 py-3.5 text-[14px] transition-colors border-b border-gray-50 last:border-0',
+            isActive(l.href) ? 'text-blue-700 font-medium bg-blue-50/50' : 'text-gray-700 hover:bg-gray-50',
+          ]}
+        >
+          <span>{l.label}</span>
+          <svg class="w-4 h-4 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </a>
+      ))}
+    </div>
+
+    {/* Sidebar Footer: Login + Inquire */}
+    <div class="border-t border-gray-100 p-4 space-y-2 shrink-0">
+      <a
+        href="/account/login"
+        class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-[14px] font-medium text-gray-700 hover:bg-gray-50 border border-gray-200 transition-colors"
+      >
+        <img src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath fill='%236B7280' fill-rule='evenodd' d='M4 4c0 2.21 1.79 4 4 4s4-1.79 4-4-1.79-4-4-4-4 1.79-4 4m6 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2M3 16H1v-3c0-2.21 1.79-4 4-4h6c2.21 0 4 1.79 4 4v3h-2v-3c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2z' clip-rule='evenodd'/%3E%3C/svg%3E" alt="" class="w-4 h-4" />
+        {_t('nav.login', 'Log In')}
+      </a>
+      <a
+        href="/inquiry"
+        class="flex items-center justify-center w-full py-2.5 rounded-lg text-[14px] font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+      >{_t('nav.inquiry', 'Inquire')}</a>
+    </div>
+  </div>
+</header>
+
+<LanguageModal
+  currentLang={lang}
+  currentPath={currentPath}
+  languages={languages}
+  client:load
+/>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const nav = document.getElementById('mobile-nav');
+    const overlay = document.getElementById('mobile-overlay');
+    const toggle = document.getElementById('menu-toggle');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+    if (!nav || !overlay || !toggle) return;
+    if (!toggle.contains(e.target as Node) && !nav.contains(e.target as Node)) {
+      nav.classList.add('hidden');
+      overlay.classList.add('hidden');
+      if (iconOpen) iconOpen.classList.remove('hidden');
+      if (iconClose) iconClose.classList.add('hidden');
+    }
+  });
+</script>

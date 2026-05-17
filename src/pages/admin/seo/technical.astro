@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import TechnicalHealth from '../../../components/admin/TechnicalHealth.tsx';
+---
+
+<AdminLayout
+  title="技术健康"
+  breadcrumb={['管理后台', 'SEO 仪表板', '技术健康']}
+  heading="技术健康"
+>
+  <TechnicalHealth client:load />
+</AdminLayout>

@@ -1,0 +1,108 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { getProducts, getNews } from '../../lib/content';
+import { getTranslations } from '../../lib/translations';
+
+export function getStaticPaths() {
+  const products = getProducts();
+  const news = getNews();
+  const tags = new Set<string>();
+  for (const p of products) for (const t of p.tags) tags.add(t);
+  for (const n of news) for (const t of n.tags) tags.add(t);
+  return Array.from(tags).map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      products: products.filter((p) => p.tags.includes(tag)),
+      news: news.filter((n) => n.tags.includes(tag)),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  products: ReturnType<typeof getProducts>;
+  news: ReturnType<typeof getNews>;
+}
+
+const { tag, products, news } = Astro.props as Props;
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const site = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
+const canonical = `${site}/tag/${encodeURIComponent(tag)}`;
+const total = products.length + news.length;
+---
+
+<PublicLayout
+  title={`#${tag}`}
+  description={_t('tag.description', `All products and news tagged "${tag}" — ${total} item${total === 1 ? '' : 's'}.`)}
+  canonical={canonical || undefined}
+>
+  <section class="bg-gray-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-10">
+      <h1 class="text-3xl font-bold text-gray-800">#{tag}</h1>
+      <p class="text-sm text-gray-500 mt-2">
+        {products.length} {_t('tag.products', products.length === 1 ? 'product' : 'products')} · {news.length} {_t('tag.posts', news.length === 1 ? 'post' : 'posts')}
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-6 py-10 space-y-12">
+    {products.length > 0 && (
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">{_t('tag.productsSection', 'Products')}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {products.map((p) => (
+            <a
+              href={`/products/${p.slug}`}
+              class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:border-blue-300 hover:shadow-md transition"
+            >
+              {p.image ? (
+                <img src={p.image} alt={p.title} class="w-full h-44 object-cover bg-gray-50" loading="lazy" />
+              ) : (
+                <div class="w-full h-44 bg-gray-100 flex items-center justify-center text-gray-300 text-3xl">
+                  <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+              )}
+              <div class="p-4">
+                <h3 class="font-semibold text-gray-800 group-hover:text-blue-700 truncate">{p.title}</h3>
+                {p.description && <p class="text-xs text-gray-500 mt-1 line-clamp-2">{p.description}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {news.length > 0 && (
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">{_t('tag.newsSection', 'News')}</h2>
+        <div class="space-y-4">
+          {news.map((n) => (
+            <a
+              href={`/news/${n.slug}`}
+              class="block bg-white rounded-xl border border-gray-100 p-5 hover:border-blue-300 hover:shadow-md transition"
+            >
+              <div class="text-xs text-gray-400 mb-1">
+                {new Date(n.publishedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              </div>
+              <h3 class="font-semibold text-gray-800 group-hover:text-blue-700">{n.title}</h3>
+              {n.excerpt && <p class="text-xs text-gray-500 mt-1 line-clamp-2">{n.excerpt}</p>}
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {total === 0 && (
+      <div class="text-center py-16 text-gray-400 text-sm">
+        {_t('tag.empty', 'No content found for this tag.')}
+      </div>
+    )}
+  </section>
+</PublicLayout>

@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import UserManager from '../../../components/admin/UserManager.tsx';
+---
+
+<AdminLayout
+  title="User Management"
+  breadcrumb={['管理后台', 'User Management']}
+  heading="User Management"
+>
+  <UserManager client:load />
+</AdminLayout>

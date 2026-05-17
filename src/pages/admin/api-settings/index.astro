@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ApiConfigManager from '../../../components/admin/ApiConfigManager.tsx';
+---
+
+<AdminLayout
+  title="API 设置"
+  breadcrumb={['管理后台', 'API 设置']}
+  heading="API 设置"
+>
+  <ApiConfigManager client:load />
+</AdminLayout>

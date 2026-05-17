@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f0f4f8;
+  --color-brand-100: #d9e2ec;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-900: #1e3a8a;
+  --radius-base: 0.5rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+}
+
+/* ─── Theme: Default (Blue) ──────────────────────────────────────────────── */
+[data-theme="default"] {
+  --color-brand-50: #f0f4f8;
+  --color-brand-100: #d9e2ec;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-900: #1e3a8a;
+}
+
+/* ─── Theme: Industrial (Slate) ──────────────────────────────────────────── */
+[data-theme="industrial"] {
+  --color-brand-50: #f8fafc;
+  --color-brand-100: #e2e8f0;
+  --color-brand-500: #64748b;
+  --color-brand-600: #475569;
+  --color-brand-700: #334155;
+  --color-brand-900: #0f172a;
+  --radius-base: 0rem;
+}
+
+/* ─── Theme: Tech Dark ───────────────────────────────────────────────────── */
+[data-theme="tech-dark"] {
+  --color-brand-50: #1a1a2e;
+  --color-brand-100: #16213e;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #0f0f1a;
+}
+
+/* ─── Theme: Emerald ─────────────────────────────────────────────────────── */
+[data-theme="emerald"] {
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-900: #064e3b;
+}
+
+/* ─── Theme: Rose ────────────────────────────────────────────────────────── */
+[data-theme="rose"] {
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe4e6;
+  --color-brand-500: #f43f5e;
+  --color-brand-600: #e11d48;
+  --color-brand-700: #be123c;
+  --color-brand-900: #881337;
+}
+
+/* ─── Theme: Amber ───────────────────────────────────────────────────────── */
+[data-theme="amber"] {
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-500: #f59e0b;
+  --color-brand-600: #d97706;
+  --color-brand-700: #b45309;
+  --color-brand-900: #78350f;
+}
+
+/* ─── Theme: Cyan ────────────────────────────────────────────────────────── */
+[data-theme="cyan"] {
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-900: #164e63;
+}
+
+/* ─── Theme: Violet ──────────────────────────────────────────────────────── */
+[data-theme="violet"] {
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-900: #4c1d95;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  @apply text-gray-900 bg-white antialiased;
+}
+
+/* ─── Tech UI Utilities ──────────────────────────────────────────────────── */
+.tech-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.tech-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+.tech-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+}
+
+.tech-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+  background: #111827;
+  color: white;
+}
+.tech-btn-primary:hover {
+  background: #1f2937;
+}
+
+.tech-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+  background: white;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+.tech-btn-secondary:hover {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.tech-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+  background: transparent;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+.tech-btn-outline:hover {
+  background: #f9fafb;
+}
+
+.tech-section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+
+.tech-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+/* ─── Admin Theme Variables ──────────────────────────────────────────────── */
+.admin-theme-default {
+  --admin-bg: #f8fafc;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #0f172a;
+  --admin-sidebar-text: #94a3b8;
+  --admin-sidebar-active: #3b82f6;
+  --admin-sidebar-active-bg: rgba(59, 130, 246, 0.15);
+  --admin-border: #e2e8f0;
+  --admin-text: #1e293b;
+  --admin-text-muted: #64748b;
+  --admin-header: #0f172a;
+}
+
+.admin-theme-light {
+  --admin-bg: #f1f5f9;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #ffffff;
+  --admin-sidebar-text: #475569;
+  --admin-sidebar-active: #3b82f6;
+  --admin-sidebar-active-bg: #eff6ff;
+  --admin-border: #e2e8f0;
+  --admin-text: #1e293b;
+  --admin-text-muted: #64748b;
+  --admin-header: #ffffff;
+}
+
+.admin-theme-dark {
+  --admin-bg: #0f172a;
+  --admin-surface: #1e293b;
+  --admin-sidebar: #020617;
+  --admin-sidebar-text: #94a3b8;
+  --admin-sidebar-active: #60a5fa;
+  --admin-sidebar-active-bg: rgba(96, 165, 250, 0.12);
+  --admin-border: #334155;
+  --admin-text: #f1f5f9;
+  --admin-text-muted: #94a3b8;
+  --admin-header: #020617;
+}
+
+.admin-theme-ocean {
+  --admin-bg: #f0f9ff;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #082f49;
+  --admin-sidebar-text: #7dd3fc;
+  --admin-sidebar-active: #38bdf8;
+  --admin-sidebar-active-bg: rgba(56, 189, 248, 0.12);
+  --admin-border: #bae6fd;
+  --admin-text: #0c4a6e;
+  --admin-text-muted: #0369a1;
+  --admin-header: #082f49;
+}
+
+.admin-theme-forest {
+  --admin-bg: #f0fdf4;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #052e16;
+  --admin-sidebar-text: #86efac;
+  --admin-sidebar-active: #4ade80;
+  --admin-sidebar-active-bg: rgba(74, 222, 128, 0.12);
+  --admin-border: #bbf7d0;
+  --admin-text: #14532d;
+  --admin-text-muted: #15803d;
+  --admin-header: #052e16;
+}
+
+.admin-theme-berry {
+  --admin-bg: #fdf2f8;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #500724;
+  --admin-sidebar-text: #f9a8d4;
+  --admin-sidebar-active: #f472b6;
+  --admin-sidebar-active-bg: rgba(244, 114, 182, 0.12);
+  --admin-border: #fbcfe8;
+  --admin-text: #831843;
+  --admin-text-muted: #be185d;
+  --admin-header: #500724;
+}

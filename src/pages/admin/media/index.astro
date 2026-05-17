@@ -1,0 +1,14 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import MediaLibrary from '../../../components/admin/MediaLibrary.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="媒体库"
+  breadcrumb={['管理后台', '媒体库']}
+  heading="媒体库"
+>
+  <MediaLibrary client:load />
+</AdminLayout>

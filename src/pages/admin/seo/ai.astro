@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AIContentStats from '../../../components/admin/AIContentStats.tsx';
+---
+
+<AdminLayout
+  title="AI 内容统计"
+  breadcrumb={['管理后台', 'SEO 仪表板', 'AI 内容']}
+  heading="AI 内容统计"
+>
+  <AIContentStats client:load />
+</AdminLayout>

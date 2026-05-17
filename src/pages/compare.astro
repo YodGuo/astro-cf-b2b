@@ -1,0 +1,74 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+import { getTranslations } from '../lib/translations';
+import { getProducts } from '../lib/content';
+
+const lang = Astro.currentLocale ?? 'en';
+const tr = getTranslations(lang);
+const _t = (key: string, fallback: string) => tr[key] ?? fallback;
+
+const slugs = Astro.url.searchParams.get('p')?.split(',').filter(Boolean) ?? [];
+const allProducts = getProducts(lang);
+const products = slugs.map((s) => allProducts.find((p) => p.slug === s)).filter(Boolean);
+
+const allSpecLabels = new Set<string>();
+for (const p of products) {
+  for (const s of p.specs ?? []) {
+    allSpecLabels.add(s.label);
+  }
+}
+const specLabels = [...allSpecLabels];
+---
+
+<PublicLayout title={_t('compare.title', 'Product Comparison')} description={_t('compare.description', 'Compare products side by side')}>
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">{_t('compare.title', 'Product Comparison')}</h1>
+    <p class="text-gray-500 mb-8">{_t('compare.subtitle', 'Compare specifications side by side')}</p>
+
+    {
+      products.length === 0 ? (
+        <div class="text-center py-20 text-gray-400">
+          <p class="text-lg">{_t('compare.empty', 'No products selected for comparison')}</p>
+          <a href="/products" class="text-blue-600 hover:underline mt-4 inline-block">{_t('compare.browse', 'Browse Products')}</a>
+        </div>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="text-left p-4 bg-gray-50 border-b border-gray-200 w-40 shrink-0 text-sm font-medium text-gray-500">
+                  {_t('compare.specification', 'Specification')}
+                </th>
+                {products.map((p) => (
+                  <th key={p.slug} class="p-4 bg-gray-50 border-b border-gray-200 text-center min-w-[200px]">
+                    {p.image && <img src={p.image} alt={p.title} class="w-16 h-16 object-cover rounded-lg mx-auto mb-2" />}
+                    <a href={`/products/${p.slug}`} class="text-sm font-semibold text-gray-900 hover:text-blue-600">{p.title}</a>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {specLabels.map((label) => (
+                <tr class="border-b border-gray-100">
+                  <td class="p-4 text-sm text-gray-500 bg-gray-50/50 font-medium">{label}</td>
+                  {products.map((p) => {
+                    const spec = (p.specs ?? []).find((s) => s.label === label);
+                    const allSame = products.every((pp) => {
+                      const ss = (pp.specs ?? []).find((s) => s.label === label);
+                      return ss?.value === spec?.value;
+                    });
+                    return (
+                      <td class={`p-4 text-sm text-center ${allSame ? 'text-gray-400' : 'text-gray-900 font-medium'}`}>
+                        {spec?.value ?? <span class="text-gray-300">—</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </div>
+</PublicLayout>

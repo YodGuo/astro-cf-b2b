@@ -1,0 +1,14 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import InquiryList from '../../../components/admin/InquiryList.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="询盘管理"
+  breadcrumb={['管理后台', '询盘管理']}
+  heading="询盘管理"
+>
+  <InquiryList client:load />
+</AdminLayout>

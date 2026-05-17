@@ -1,0 +1,23 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import ContentEditor from '../../../../components/admin/ContentEditor.tsx';
+import { isCollection } from '../../../../lib/cms-schemas';
+
+export const prerender = false;
+
+const collection = Astro.params.collection;
+if (!collection || !isCollection(collection)) {
+  return new Response('Unknown collection', { status: 404 });
+}
+
+const labels = { products: '产品', news: '新闻', faq: 'FAQ' } as const;
+const label = labels[collection];
+---
+
+<AdminLayout
+  title={`新建${label}`}
+  breadcrumb={['管理后台', '内容管理', label, '新建']}
+  heading={`新建${label}`}
+>
+  <ContentEditor collection={collection} mode="create" client:load />
+</AdminLayout>

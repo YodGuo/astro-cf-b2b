@@ -1,0 +1,14 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import SettingsForm from '../../../components/admin/SettingsForm.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="站点设置"
+  breadcrumb={['管理后台', '站点设置']}
+  heading="站点设置"
+>
+  <SettingsForm client:load />
+</AdminLayout>

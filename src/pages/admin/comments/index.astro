@@ -1,0 +1,14 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CommentList from '../../../components/admin/CommentList.tsx';
+
+export const prerender = false;
+---
+
+<AdminLayout
+  title="评论审核"
+  breadcrumb={['管理后台', '评论审核']}
+  heading="评论审核"
+>
+  <CommentList client:load />
+</AdminLayout>

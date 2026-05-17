@@ -1,0 +1,127 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+
+export const prerender = false;
+---
+
+<PublicLayout title="My Inquiries">
+  <section class="bg-gray-950 text-white">
+    <div class="max-w-5xl mx-auto px-6 py-12">
+      <p class="tech-label text-gray-400 mb-2">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <a href="/account" class="hover:text-white transition-colors">My Account</a>
+        <span class="mx-1.5 text-gray-600">/</span>
+        <span class="text-gray-300">Inquiries</span>
+      </p>
+      <h1 class="text-[32px] md:text-[40px] font-semibold tracking-tight leading-[1.1]">My Inquiries</h1>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <aside class="lg:col-span-1">
+        <nav class="space-y-1">
+          <a href="/account" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            Dashboard
+          </a>
+          <a href="/account/inquiries" class="flex items-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-900 rounded-lg text-[13px] font-medium">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>
+            </svg>
+            My Inquiries
+          </a>
+          <a href="/account/profile" class="flex items-center gap-2 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-[13px] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            Profile
+          </a>
+          <form method="POST" action="/api/auth/sign-out" class="inline w-full">
+            <button type="submit" class="flex items-center gap-2 w-full px-4 py-2.5 text-gray-500 hover:bg-red-50 hover:text-red-600 rounded-lg text-[13px] transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+              Sign Out
+            </button>
+          </form>
+        </nav>
+      </aside>
+
+      <main class="lg:col-span-3">
+        <div class="tech-card">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="text-[15px] font-semibold text-gray-900">All Inquiries</h2>
+            <a href="/inquiry" class="tech-btn tech-btn-primary text-[12px] py-1.5 px-3">
+              <svg class="w-3.5 h-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>
+              </svg>
+              New Inquiry
+            </a>
+          </div>
+          <div class="p-5" id="inquiries-list">
+            <div class="text-center py-12 text-gray-400 text-[13px]">Loading...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script is:inline>
+    async function loadInquiries() {
+      const container = document.getElementById('inquiries-list');
+      try {
+        const res = await fetch('/api/account/inquiries?limit=50', { credentials: 'include' });
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
+
+        if (data.entries.length === 0) {
+          container.innerHTML = '<div class="text-center py-12 text-gray-400 text-[13px]">No inquiries yet. <a href="/inquiry" class="text-blue-600 hover:underline">Send your first inquiry →</a></div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="space-y-2">' +
+          data.entries.map((i) =>
+            `<a href="/account/inquiries/${i.id}" class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors no-underline">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="text-[13px] font-medium text-gray-700 truncate">${escHtml(i.productNames || 'Inquiry #' + i.id)}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded ${statusClass(i.status)}">${statusLabel(i.status)}</span>
+                </div>
+                <div class="text-[11px] text-gray-400">
+                  ${new Date(i.createdAt).toLocaleDateString()} · ${i.itemCount} item${i.itemCount !== 1 ? 's' : ''}
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-gray-300 shrink-0 ml-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>`
+          ).join('') +
+        '</div>';
+      } catch {
+        container.innerHTML = '<div class="text-center py-12 text-red-400 text-[13px]">Failed to load inquiries. Please refresh.</div>';
+      }
+    }
+
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function statusClass(status) {
+      const map = { new: 'bg-blue-50 text-blue-600', processing: 'bg-amber-50 text-amber-600', quoted: 'bg-green-50 text-green-600', closed: 'bg-gray-100 text-gray-500', spam: 'bg-red-50 text-red-500' };
+      return map[status] || 'bg-gray-50 text-gray-500';
+    }
+
+    function statusLabel(status) {
+      const map = { new: 'New', processing: 'Processing', quoted: 'Quote Sent', closed: 'Closed', spam: 'Spam' };
+      return map[status] || status;
+    }
+
+    loadInquiries();
+  </script>
+</PublicLayout>

@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AIArticleGenerator from '../../../components/admin/AIArticleGenerator.tsx';
+---
+
+<AdminLayout
+  title="AI 内容生成"
+  breadcrumb={['管理后台', 'AI 内容生成']}
+  heading="AI 内容生成"
+>
+  <AIArticleGenerator client:load />
+</AdminLayout>
