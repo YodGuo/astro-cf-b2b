@@ -8,6 +8,29 @@ usual tag-based versioning.
 
 ## [Unreleased]
 
+### 2026-05-17 · 自动分派引擎 `pickAssignee` + `POST /:id/auto-assign`（小批次闭环）
+
+#### Added
+- **`src/lib/inquiry-sla.ts`** — 新增自动分派引擎：
+  - `pickAssignee(db, kv, inquiry)` — 按优先级匹配路由规则，支持 `userId` 固定指派和 `teamRoundRobin` 轮询。
+  - `readRoutingRules(db)` / `readTeams(db)` — 从 `site_settings` 读取 `inquiry.routing_rules` 和 `inquiry.teams` JSON 配置。
+  - `RoutingRule` / `Teams` / `PickAssigneeResult` 类型导出。
+  - 轮询状态通过 KV 持久化（key: `roundrobin:<teamName>`），每次调用自动推进到下一成员。
+- **`src/lib/inquiry-routes.ts`** — 新增 `POST /api/admin/inquiries/:id/auto-assign` 路由：
+  - 读取 inquiry 行数据 → 调用 `pickAssignee()` → 写入 `assignInquiry()` → 审计日志。
+  - 响应：`{ ok: true, assignedTo, ruleName }`；无匹配规则时返回 422。
+- **`src/lib/audit.ts`** — `AuditAction` 新增 `'inquiry.auto_assign'` 字面量。
+
+#### Verified
+- `npx vitest run` → **111 / 111 passed**, 748 ms（零回归）。
+- `npx tsc --noEmit` → inquiry-routes.ts / inquiry-sla.ts / audit.ts **零新增错误**（基线 65 errors，净减 1）。
+
+#### Scope discipline
+- 3 个文件：inquiry-sla.ts（+90 行）、inquiry-routes.ts（+33 行）、audit.ts（+1 行）。
+- 零新增依赖，零 schema 变更，零 migration。
+
+---
+
 ### 2026-05-17 · Kanban `?slaStatus=` 筛选（小批次闭环）
 
 #### Added

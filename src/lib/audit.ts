@@ -20,6 +20,7 @@ export type AuditAction =
   | 'inquiry.message'
   | 'inquiry.quote'
   | 'inquiry.assign'
+  | 'inquiry.auto_assign'
   | 'comment.create'
   | 'comment.update'
   | 'comment.delete'

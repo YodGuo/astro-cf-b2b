@@ -609,3 +609,105 @@ export async function assignInquiry(
 
   return { found: true, assignedTo, assignedAt };
 }
+
+// ============================================================================
+// Auto-assign engine
+// ============================================================================
+
+export interface RoutingRule {
+  name: string;
+  when: Record<string, string | boolean | number>;
+  assignTo:
+    | { userId: string }
+    | { teamRoundRobin: string };
+}
+
+export type RoutingRules = RoutingRule[];
+
+export type Teams = Record<string, string[]>;
+
+export interface PickAssigneeResult {
+  assignedTo: string;
+  ruleName: string;
+}
+
+const ROUNDROBIN_KV_PREFIX = 'roundrobin:';
+
+async function readJsonSetting<T>(db: D1Database, key: string, fallback: T): Promise<T> {
+  const row = await db
+    .prepare('SELECT value FROM site_settings WHERE key = ?')
+    .bind(key)
+    .first<{ value: string | null }>();
+  if (!row?.value) return fallback;
+  try {
+    return JSON.parse(row.value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function readRoutingRules(db: D1Database): Promise<RoutingRules> {
+  return readJsonSetting<RoutingRules>(db, 'inquiry.routing_rules', []);
+}
+
+export async function readTeams(db: D1Database): Promise<Teams> {
+  return readJsonSetting<Teams>(db, 'inquiry.teams', {});
+}
+
+function matchesWhen(inquiry: Record<string, unknown>, when: Record<string, string | boolean | number>): boolean {
+  for (const [key, expected] of Object.entries(when)) {
+    const actual = inquiry[key];
+    if (actual === undefined || actual === null) return false;
+    if (String(actual) !== String(expected)) return false;
+  }
+  return true;
+}
+
+/**
+ * Evaluate routing rules in priority order and return the first match.
+ *
+ * 1. Reads rules from `site_settings` key `inquiry.routing_rules`.
+ * 2. Reads teams from `site_settings` key `inquiry.teams`.
+ * 3. For each rule, checks if the inquiry matches all `when` conditions.
+ * 4. For `userId` rules: returns the fixed user.
+ * 5. For `teamRoundRobin` rules: looks up team members in `teams` config,
+ *    uses KV to track the last-assigned index, round-robins to the next
+ *    member.
+ *
+ * Returns null when no rule matches or the matched rule's target is invalid
+ * (e.g. team not found or empty).
+ */
+export async function pickAssignee(
+  db: D1Database,
+  kv: KVNamespace,
+  inquiry: Record<string, unknown>,
+): Promise<PickAssigneeResult | null> {
+  const rules = await readRoutingRules(db);
+  if (rules.length === 0) return null;
+
+  const teams = await readTeams(db);
+
+  for (const rule of rules) {
+    if (!matchesWhen(inquiry, rule.when)) continue;
+
+    if ('userId' in rule.assignTo) {
+      return { assignedTo: rule.assignTo.userId, ruleName: rule.name };
+    }
+
+    if ('teamRoundRobin' in rule.assignTo) {
+      const teamName = rule.assignTo.teamRoundRobin;
+      const members = teams[teamName];
+      if (!members || members.length === 0) continue;
+
+      const kvKey = `${ROUNDROBIN_KV_PREFIX}${teamName}`;
+      const prev = await kv.get(kvKey);
+      const prevIndex = prev ? parseInt(prev, 10) : -1;
+      const nextIndex = (prevIndex + 1) % members.length;
+      await kv.put(kvKey, String(nextIndex));
+
+      return { assignedTo: members[nextIndex], ruleName: rule.name };
+    }
+  }
+
+  return null;
+}

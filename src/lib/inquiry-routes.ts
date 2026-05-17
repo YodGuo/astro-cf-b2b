@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { writeAuditAsync } from './audit';
 import { verifyTurnstile, checkAkismet } from './security';
-import { markStatusTransitioned, markAdminResponse, isSlaStatus, parseAssignedToQuery, assignInquiry } from './inquiry-sla';
+import { markStatusTransitioned, markAdminResponse, isSlaStatus, parseAssignedToQuery, assignInquiry, pickAssignee } from './inquiry-sla';
 import {
   INQUIRY_STATUSES,
   inquiryAssignSchema,
@@ -641,6 +641,39 @@ adminInquiry.patch('/:id/assign', async (c) => {
     ok: true,
     assignedTo: result.assignedTo,
     assignedAt: result.assignedAt,
+  });
+});
+
+adminInquiry.post('/:id/auto-assign', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (!Number.isFinite(id)) return c.json({ error: 'invalid id' }, 400);
+
+  const row = await c.env.DB
+    .prepare('SELECT * FROM inquiries WHERE id = ?')
+    .bind(id)
+    .first<Record<string, unknown>>();
+  if (!row) return c.json({ error: 'not found' }, 404);
+
+  const result = await pickAssignee(c.env.DB, c.env.KV, row);
+  if (!result) return c.json({ error: 'no matching rule' }, 422);
+
+  const assignResult = await assignInquiry(c.env.DB, id, result.assignedTo, {
+    reason: `auto:${result.ruleName}`,
+  });
+  if (!assignResult.found) return c.json({ error: 'not found' }, 404);
+
+  writeAuditAsync(c.env.DB, {
+    adminEmail: c.get('admin').email,
+    action: 'inquiry.auto_assign',
+    targetType: 'inquiry',
+    detail: { inquiryId: id, assignedTo: result.assignedTo, ruleName: result.ruleName },
+    ip: c.get('ip'),
+  }, c.executionCtx);
+
+  return c.json({
+    ok: true,
+    assignedTo: result.assignedTo,
+    ruleName: result.ruleName,
   });
 });
 
