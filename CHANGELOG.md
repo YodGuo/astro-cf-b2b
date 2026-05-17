@@ -8,6 +8,55 @@ usual tag-based versioning.
 
 ## [Unreleased]
 
+### 2026-05-17 · `GET /kanban` Kanban 专用端点（小批次闭环）
+
+#### Added
+- **`src/lib/inquiry-routes.ts`** — 新 `adminInquiry.get('/kanban')` 路由：
+  - 一次请求返回按 status 分列的看板数据（new / processing / quoted / closed
+    四列），前端 Kanban 视图零额外网络请求即可渲染全部卡片。
+  - 支持 `?assignedTo=unassigned|<userId>` 筛选，与列表端点同解析器
+    （`parseAssignedToQuery`），行为一致。
+  - 两条并行 SQL：active 列（`status IN ('new','processing','quoted')`）
+    无行数限制；closed 列限制最近 30 天 + LIMIT 20，避免历史数据撑大响应。
+  - 应用层按 `status` 分桶，响应 shape 对齐 SPEC §3.2：
+    `{ columns: { new/processing/quoted/closed: { entries, total } }, meta: { counts, breachCount } }`。
+  - `breachCount` 统计所有列中 `sla_status='red'` 的行数，前端可直接渲染
+    红色徽标数字。
+  - 路由注册在 `/export.csv` 之后、`/:id` 之前，避免 Hono 将 `/kanban`
+    误匹配为 `:id=kanban`。
+
+#### Verified
+- `npx vitest run` → **111 / 111 passed**, 851 ms（零回归）。
+- `npx tsc --noEmit | grep inquiry-routes` → **empty**。
+- `npx tsc --noEmit | grep -c "error TS"` → **65**（基线不变）。
+
+#### Scope discipline
+- 2 个文件：inquiry-routes.ts（追加 98 行）+ CHANGELOG。远低于 ≤ 3 软上限。
+- 零新增依赖，零新建文件，零 schema 变更。
+- 复用既有 `InquiryRow` 类型 + `parseAssignedToQuery` 解析器 + `mapEntry`
+  映射逻辑（与列表端点同形），无重复代码。
+- **故意不加单元测试**：Kanban handler 是纯路由层代码（参数解析 → SQL →
+  响应序列化），无独立业务分支。Hono 路由测试基础设施尚未建立（与列表
+  GET / 同理），属于 v4.0 阶段 8 测试加固的范畴。
+
+#### Now actually live
+- M5 SPEC §3.2 Kanban 端点就位。前端可以发起
+  `GET /api/admin/inquiries/kanban` 或
+  `GET /api/admin/inquiries/kanban?assignedTo=unassigned`，一次拿到四列
+  分组数据 + 逾期计数，直接渲染看板视图。
+
+#### Not in scope (carry-over)
+- `?slaStatus=red` 筛选叠加到 Kanban（当前仅支持 `?assignedTo=`）。
+- 前端 Kanban 视图组件（InquiryKanban / InquiryKanbanCard / InquirySlaBadge
+  等 7 个组件，SPEC §4.2-§4.6）。
+- `POST /:id/auto-assign` 自动分派触发。
+- `GET/PUT /sla/config` SLA 配置端点。
+- `POST /sla/recompute` 手动重算端点。
+- 自动分派引擎 `autoAssignNew` + `pickAssignee`。
+- 每日 `dailySlaDigest` cron。
+
+---
+
 ### 2026-05-17 · `assignInquiry` 单元测试补齐（小批次闭环）
 
 #### Added

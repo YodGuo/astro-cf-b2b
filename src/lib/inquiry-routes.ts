@@ -425,6 +425,105 @@ adminInquiry.get('/export.csv', async (c) => {
   });
 });
 
+adminInquiry.get('/kanban', async (c) => {
+  const assignedTo = parseAssignedToQuery(c.req.query('assignedTo'));
+
+  const where: string[] = [];
+  const args: unknown[] = [];
+  if (assignedTo?.kind === 'unassigned') {
+    where.push('i.assigned_to IS NULL');
+  } else if (assignedTo?.kind === 'user') {
+    where.push('i.assigned_to = ?');
+    args.push(assignedTo.id);
+  }
+  const whereSql = where.length ? `AND ${where.join(' AND ')}` : '';
+
+  const selectFields = `
+    i.id, i.customer_email, i.customer_name, i.status, i.created_at,
+    i.assigned_to, i.responded_at, i.last_activity_at,
+    i.sla_status, i.sla_due_at,
+    COUNT(it.id) AS item_count,
+    GROUP_CONCAT(it.product_name, ', ') AS product_names`;
+
+  const activeSql = `
+    SELECT ${selectFields}
+    FROM inquiries i
+    LEFT JOIN inquiry_items it ON it.inquiry_id = i.id
+    WHERE i.status IN ('new','processing','quoted') ${whereSql}
+    GROUP BY i.id
+    ORDER BY i.created_at DESC`;
+
+  const closedSql = `
+    SELECT ${selectFields}
+    FROM inquiries i
+    LEFT JOIN inquiry_items it ON it.inquiry_id = i.id
+    WHERE i.status = 'closed'
+      AND i.created_at >= datetime('now', '-30 days')
+      ${whereSql}
+    GROUP BY i.id
+    ORDER BY i.created_at DESC
+    LIMIT 20`;
+
+  const [activeResult, closedResult] = await Promise.all([
+    c.env.DB.prepare(activeSql).bind(...args).all<InquiryRow>(),
+    c.env.DB.prepare(closedSql).bind(...args).all<InquiryRow>(),
+  ]);
+
+  const mapEntry = (r: InquiryRow) => ({
+    id: r.id,
+    customerEmail: r.customer_email,
+    customerName: r.customer_name,
+    status: r.status,
+    createdAt: r.created_at,
+    itemCount: r.item_count,
+    productNames: r.product_names ?? '',
+    assignedTo: r.assigned_to,
+    respondedAt: r.responded_at,
+    lastActivityAt: r.last_activity_at,
+    slaStatus: r.sla_status,
+    slaDueAt: r.sla_due_at,
+  });
+
+  const activeRows = activeResult.results ?? [];
+  const closedRows = closedResult.results ?? [];
+
+  const columns = {
+    new:        [] as ReturnType<typeof mapEntry>[],
+    processing: [] as ReturnType<typeof mapEntry>[],
+    quoted:     [] as ReturnType<typeof mapEntry>[],
+    closed:     [] as ReturnType<typeof mapEntry>[],
+  };
+
+  for (const r of activeRows) {
+    const key = r.status as keyof typeof columns;
+    if (key in columns) columns[key].push(mapEntry(r));
+  }
+  for (const r of closedRows) {
+    columns.closed.push(mapEntry(r));
+  }
+
+  const allRows = [...activeRows, ...closedRows];
+  const breachCount = allRows.filter((r) => r.sla_status === 'red').length;
+
+  return c.json({
+    columns: {
+      new:        { entries: columns.new,        total: columns.new.length },
+      processing: { entries: columns.processing, total: columns.processing.length },
+      quoted:     { entries: columns.quoted,     total: columns.quoted.length },
+      closed:     { entries: columns.closed,     total: columns.closed.length },
+    },
+    meta: {
+      counts: {
+        new:        columns.new.length,
+        processing: columns.processing.length,
+        quoted:     columns.quoted.length,
+        closed:     columns.closed.length,
+      },
+      breachCount,
+    },
+  });
+});
+
 adminInquiry.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10);
   if (!Number.isFinite(id)) return c.json({ error: 'invalid id' }, 400);
